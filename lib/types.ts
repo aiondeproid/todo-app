@@ -29,3 +29,9 @@ export const PRIORITY_STYLES: Record<number, string> = {
   2: "bg-amber-100 text-amber-700",
   3: "bg-rose-100 text-rose-700",
 };
+
+export const PRIORITY_BORDER_STYLES: Record<number, string> = {
+  1: "border-l-slate-300",
+  2: "border-l-amber-400",
+  3: "border-l-rose-500",
+};
