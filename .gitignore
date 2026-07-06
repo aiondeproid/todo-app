@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+.next/
+tsconfig.tsbuildinfo
+
+# Supabase local temp
+supabase/.temp/
+supabase/.branches/
+
+# Environment variables
+.env
+.env.local
+.env.staging
+.env.production
+.env.*.local
+!.env.example
