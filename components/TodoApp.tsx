@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { AuthForm } from "@/components/AuthForm";
 import { Header } from "@/components/Header";
@@ -10,15 +10,21 @@ import { createClient } from "@/lib/supabase/client";
 import type { Todo } from "@/lib/types";
 
 export function TodoApp() {
-  const [supabase, setSupabase] = useState<SupabaseClient | null>(null);
+  const supabaseRef = useRef<SupabaseClient | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [todos, setTodos] = useState<Todo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadTodos = useCallback(async () => {
-    if (!supabase) return;
+  const getSupabase = useCallback(() => {
+    if (!supabaseRef.current) {
+      supabaseRef.current = createClient();
+    }
+    return supabaseRef.current;
+  }, []);
 
+  const loadTodos = useCallback(async () => {
+    const supabase = getSupabase();
     const { data, error: fetchError } = await supabase
       .from("todos")
       .select("*")
@@ -31,16 +37,10 @@ export function TodoApp() {
 
     setTodos(data ?? []);
     setError(null);
-  }, [supabase]);
+  }, [getSupabase]);
 
   useEffect(() => {
-    setSupabase(createClient());
-  }, []);
-
-  useEffect(() => {
-    if (!supabase) return;
-
-    const client = supabase;
+    const client = getSupabase();
     let mounted = true;
 
     async function init() {
@@ -75,11 +75,10 @@ export function TodoApp() {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [supabase, loadTodos]);
+  }, [getSupabase, loadTodos]);
 
   async function handleSignIn(email: string, password: string) {
-    if (!supabase) return "接続の準備中です。";
-    const { error: signInError } = await supabase.auth.signInWithPassword({
+    const { error: signInError } = await getSupabase().auth.signInWithPassword({
       email,
       password,
     });
@@ -87,22 +86,19 @@ export function TodoApp() {
   }
 
   async function handleSignUp(email: string, password: string) {
-    if (!supabase) return "接続の準備中です。";
-    const { error: signUpError } = await supabase.auth.signUp({ email, password });
+    const { error: signUpError } = await getSupabase().auth.signUp({ email, password });
     return signUpError?.message ?? null;
   }
 
   async function handleSignOut() {
-    if (!supabase) return;
-    await supabase.auth.signOut();
+    await getSupabase().auth.signOut();
     setTodos([]);
   }
 
   async function handleAdd(title: string, priority: number) {
-    if (!supabase) return "接続の準備中です。";
     if (!user) return "ログインが必要です。";
 
-    const { error: insertError } = await supabase.from("todos").insert({
+    const { error: insertError } = await getSupabase().from("todos").insert({
       title,
       priority,
       user_id: user.id,
@@ -115,8 +111,7 @@ export function TodoApp() {
   }
 
   async function handleToggle(id: string, completed: boolean) {
-    if (!supabase) return "接続の準備中です。";
-    const { error: updateError } = await supabase
+    const { error: updateError } = await getSupabase()
       .from("todos")
       .update({ completed })
       .eq("id", id);
@@ -133,8 +128,7 @@ export function TodoApp() {
     id: string,
     updates: { title?: string; priority?: number },
   ) {
-    if (!supabase) return "接続の準備中です。";
-    const { error: updateError } = await supabase
+    const { error: updateError } = await getSupabase()
       .from("todos")
       .update(updates)
       .eq("id", id);
@@ -148,8 +142,7 @@ export function TodoApp() {
   }
 
   async function handleDelete(id: string) {
-    if (!supabase) return "接続の準備中です。";
-    const { error: deleteError } = await supabase.from("todos").delete().eq("id", id);
+    const { error: deleteError } = await getSupabase().from("todos").delete().eq("id", id);
 
     if (deleteError) return deleteError.message;
 
