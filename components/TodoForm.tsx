@@ -50,7 +50,7 @@ export function TodoForm({ onAdd }: TodoFormProps) {
           <PrioritySelect value={priority} onChange={setPriority} />
         </label>
         <Button type="submit" disabled={loading || !title.trim()}>
-          
+          追加
         </Button>
       </div>
       {error ? <p className="mt-3 text-sm text-rose-600">{error}</p> : null}
