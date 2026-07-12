@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { PRIORITY_LABELS, PRIORITY_STYLES, type Todo } from "@/lib/types";
+import { PRIORITY_BORDER_STYLES, type Todo } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
+import { PriorityBadge } from "@/components/PriorityBadge";
+import { PrioritySelect } from "@/components/PrioritySelect";
 
 type TodoItemProps = {
   todo: Todo;
@@ -55,7 +57,9 @@ export function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoItemProps) 
   }
 
   return (
-    <li className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <li
+      className={`rounded-xl border border-slate-200 border-l-4 bg-white p-4 shadow-sm ${PRIORITY_BORDER_STYLES[todo.priority] ?? PRIORITY_BORDER_STYLES[1]}`}
+    >
       <div className="flex items-start gap-3">
         <input
           type="checkbox"
@@ -73,15 +77,7 @@ export function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoItemProps) 
                 onChange={(event) => setTitle(event.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
               />
-              <select
-                value={priority}
-                onChange={(event) => setPriority(event.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
-              >
-                <option value="1">低</option>
-                <option value="2">中</option>
-                <option value="3">高</option>
-              </select>
+              <PrioritySelect value={priority} onChange={setPriority} />
               <div className="flex gap-2">
                 <Button onClick={handleSave} disabled={loading || !title.trim()}>
                   保存
@@ -108,11 +104,7 @@ export function TodoItem({ todo, onToggle, onUpdate, onDelete }: TodoItemProps) 
                 >
                   {todo.title}
                 </p>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${PRIORITY_STYLES[todo.priority] ?? PRIORITY_STYLES[1]}`}
-                >
-                  {PRIORITY_LABELS[todo.priority] ?? PRIORITY_LABELS[1]}
-                </span>
+                <PriorityBadge priority={todo.priority} />
               </div>
               <p className="mt-1 text-xs text-slate-400">
                 {new Date(todo.created_at).toLocaleString("ja-JP")}

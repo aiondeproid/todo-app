@@ -14,6 +14,11 @@ type TodoListProps = {
 };
 
 export function TodoList({ todos, onToggle, onUpdate, onDelete }: TodoListProps) {
+  const sortedTodos = [...todos].sort((a, b) => {
+    if (b.priority !== a.priority) return b.priority - a.priority;
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
+
   if (todos.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
@@ -31,7 +36,7 @@ export function TodoList({ todos, onToggle, onUpdate, onDelete }: TodoListProps)
         <span>未完了 {activeCount} 件</span>
       </div>
       <ul className="space-y-3">
-        {todos.map((todo) => (
+        {sortedTodos.map((todo) => (
           <TodoItem
             key={todo.id}
             todo={todo}
